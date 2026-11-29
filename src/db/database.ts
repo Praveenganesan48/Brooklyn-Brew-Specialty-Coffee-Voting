@@ -23,19 +23,31 @@ interface CoffeeRow {
   user_score: number | null;
 }
 
+const IS_VERCEL = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
+
 function resolveDatabasePath(): string {
-  const configured = process.env.DATABASE_PATH?.trim() || './data/brooklyn_brew.db';
-  return path.resolve(process.cwd(), configured);
+  const configured = process.env.DATABASE_PATH?.trim();
+  if (configured) {
+    return path.resolve(process.cwd(), configured);
+  }
+  if (IS_VERCEL) {
+    return '/tmp/brooklyn_brew.db';
+  }
+  return path.resolve(process.cwd(), './data/brooklyn_brew.db');
 }
 
 const dbPath = resolveDatabasePath();
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 export const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
+db.pragma(IS_VERCEL ? 'journal_mode = DELETE' : 'journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
+let isInitialized = false;
+
 export function initDatabase(): void {
+  if (isInitialized) return;
+
   db.exec(`
     CREATE TABLE IF NOT EXISTS coffees (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -128,6 +140,8 @@ export function initDatabase(): void {
 
     seedAll();
   }
+
+  isInitialized = true;
 }
 
 function mapCoffeeRow(row: CoffeeRow): CoffeeItem {
@@ -153,6 +167,7 @@ function mapCoffeeRow(row: CoffeeRow): CoffeeItem {
 }
 
 export function getAllCoffees(voterHash: string | null): CoffeeItem[] {
+  initDatabase();
   const rows = db
     .prepare(
       `
@@ -171,6 +186,7 @@ export function getAllCoffees(voterHash: string | null): CoffeeItem[] {
 }
 
 export function getPopularCoffees(voterHash: string | null, limit = 5): CoffeeItem[] {
+  initDatabase();
   const rows = db
     .prepare(
       `
@@ -190,6 +206,7 @@ export function getPopularCoffees(voterHash: string | null, limit = 5): CoffeeIt
 }
 
 export function getCoffeeById(coffeeId: number, voterHash: string | null): CoffeeItem | null {
+  initDatabase();
   const row = db
     .prepare(
       `
@@ -208,6 +225,7 @@ export function getCoffeeById(coffeeId: number, voterHash: string | null): Coffe
 }
 
 export function getCoffeeStats(): CoffeeStats {
+  initDatabase();
   const row = db
     .prepare(
       `
@@ -237,6 +255,7 @@ export function castCoffeeVote(
   voterHash: string,
   score: number
 ): CastVoteResult {
+  initDatabase();
   const executeVote = db.transaction((): CastVoteResult => {
     const existingCoffee = db
       .prepare('SELECT id FROM coffees WHERE id = ?')

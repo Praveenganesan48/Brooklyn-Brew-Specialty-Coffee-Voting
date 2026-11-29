@@ -15,6 +15,12 @@ interface ToastState {
   message: string;
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+
+function apiUrl(route: string): string {
+  return `${API_BASE}${route}`;
+}
+
 export default function App() {
   const [coffees, setCoffees] = useState<CoffeeItem[]>([]);
   const [popular, setPopular] = useState<CoffeeItem[]>([]);
@@ -42,13 +48,20 @@ export default function App() {
     setLoading(true);
     setLoadError(null);
     try {
-      const response = await fetch('/api/coffees', {
-        credentials: 'same-origin',
+      const response = await fetch(apiUrl('/api/coffees'), {
+        credentials: API_BASE ? 'include' : 'same-origin',
+        headers: {
+          Accept: 'application/json',
+        },
       });
-      if (!response.ok) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
         throw new Error('Could not load coffee menu from server.');
       }
       const data = (await response.json()) as CoffeesResponse;
+      if (!Array.isArray(data.coffees)) {
+        throw new Error('Could not load coffee menu from server.');
+      }
       setCoffees(data.coffees);
       setPopular(data.popular);
       setStats(data.stats);
@@ -78,19 +91,23 @@ export default function App() {
     async (coffeeId: number, score: number) => {
       setVotingId(coffeeId);
       try {
-        const response = await fetch(`/api/coffees/${coffeeId}/vote`, {
+        const response = await fetch(apiUrl(`/api/coffees/${coffeeId}/vote`), {
           method: 'POST',
-          credentials: 'same-origin',
+          credentials: API_BASE ? 'include' : 'same-origin',
           headers: {
             'Content-Type': 'application/json',
+            Accept: 'application/json',
           },
           body: JSON.stringify({ score }),
         });
 
-        const payload = (await response.json()) as Partial<VoteResponse> & {
-          error?: string;
-          alreadyVoted?: boolean;
-        };
+        const contentType = response.headers.get('content-type') || '';
+        const payload = contentType.includes('application/json')
+          ? ((await response.json()) as Partial<VoteResponse> & {
+              error?: string;
+              alreadyVoted?: boolean;
+            })
+          : { error: 'Unexpected server response.' };
 
         if (response.status === 409 && payload.coffee) {
           setCoffees((prev) =>

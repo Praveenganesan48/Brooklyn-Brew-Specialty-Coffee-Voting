@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #e8d2b8;
+    color: #514238;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes bb-gradient-drift {
+  0% {
+    background-position: 0% 45%;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    background-position: 100% 55%;
+    transform: scale(1.04) translate3d(0, -8px, 0);
+  }
+  100% {
+    background-position: 15% 40%;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bb-bean-float-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(6px, -14px, 0) rotate(7deg);
+  }
+  66% {
+    transform: translate3d(-5px, 8px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes bb-bean-float-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  40% {
+    transform: translate3d(-8px, -12px, 0) rotate(-8deg);
+  }
+  75% {
+    transform: translate3d(5px, 10px, 0) rotate(6deg);
+  }
+}
+
+@keyframes bb-particle-rise {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.34;
+  }
+  80% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate3d(8px, -44px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes bb-steam-rise {
+  0% {
+    transform: translate3d(0, 18px, 0) scaleX(0.85) scaleY(0.75);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.58;
+  }
+  55% {
+    transform: translate3d(5px, -14px, 0) scaleX(1.08) scaleY(1);
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-4px, -48px, 0) scaleX(1.25) scaleY(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes bb-chill-drift {
+  0%, 100% {
+    transform: translate3d(-8%, 0, 0) scale(0.95);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translate3d(8%, -10px, 0) scale(1.06);
+    opacity: 0.32;
+  }
+}
+
+.bb-animated-gradient-hero {
+  background-image:
+    radial-gradient(65% 75% at 15% 20%, rgba(250, 244, 236, 0.28) 0%, rgba(250, 244, 236, 0) 65%),
+    radial-gradient(60% 70% at 85% 30%, rgba(168, 117, 79, 0.34) 0%, rgba(168, 117, 79, 0) 65%),
+    radial-gradient(70% 80% at 50% 85%, rgba(139, 99, 71, 0.26) 0%, rgba(139, 99, 71, 0) 70%);
+  background-size: 160% 160%;
+  animation: bb-gradient-drift 22s ease-in-out infinite;
+}
+
+.bb-animated-gradient-warm {
+  background-image:
+    radial-gradient(55% 65% at 12% 18%, rgba(250, 244, 236, 0.45) 0%, rgba(250, 244, 236, 0) 68%),
+    radial-gradient(55% 65% at 88% 72%, rgba(168, 117, 79, 0.14) 0%, rgba(168, 117, 79, 0) 68%),
+    radial-gradient(60% 70% at 48% 45%, rgba(139, 99, 71, 0.1) 0%, rgba(139, 99, 71, 0) 70%);
+  background-size: 170% 170%;
+  animation: bb-gradient-drift 26s ease-in-out infinite alternate;
+}
+
+.bb-bean-float-a {
+  animation: bb-bean-float-a 12s ease-in-out infinite;
+}
+
+.bb-bean-float-b {
+  animation: bb-bean-float-b 15s ease-in-out infinite;
+}
+
+.bb-particle-rise {
+  animation-name: bb-particle-rise;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.bb-steam-wisp {
+  filter: blur(4px);
+  will-change: transform, opacity;
+  animation-name: bb-steam-rise;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  animation-iteration-count: infinite;
+}
+
+.bb-steam-wisp-1 {
+  animation-duration: 4.4s;
+  animation-delay: 0s;
+}
+
+.bb-steam-wisp-2 {
+  animation-duration: 5.1s;
+  animation-delay: 1.4s;
+}
+
+.bb-steam-wisp-3 {
+  animation-duration: 4.7s;
+  animation-delay: 2.7s;
+}
+
+.bb-chill-mist {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(250, 244, 236, 0.48) 0%, rgba(250, 244, 236, 0) 70%);
+  filter: blur(10px);
+  will-change: transform, opacity;
+  animation: bb-chill-drift 6.5s ease-in-out infinite;
+}
+
+.bb-chill-mist-1 {
+  bottom: 12%;
+  left: 16%;
+  height: 36%;
+  width: 45%;
+}
+
+.bb-chill-mist-2 {
+  bottom: 18%;
+  right: 14%;
+  height: 32%;
+  width: 40%;
+  animation-delay: 2.4s;
+}
+
+@keyframes bb-dof-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(14px, -22px, 0) rotate(12deg);
+  }
+}
+
+@keyframes bb-dof-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-16px, -18px, 0) rotate(-14deg);
+  }
+}
+
+.bb-dof-drift-a {
+  animation: bb-dof-drift-a 16s ease-in-out infinite;
+}
+
+.bb-dof-drift-b {
+  animation: bb-dof-drift-b 19s ease-in-out infinite;
+}

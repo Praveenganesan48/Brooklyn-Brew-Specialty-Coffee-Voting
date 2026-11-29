@@ -1,0 +1,6 @@
+{
+  "name": "Brooklyn Brew — Specialty Coffee & Voting",
+  "description": "Craft coffee shop in Karur, Tamil Nadu featuring 30 Indian, American, and Japanese coffees with live customer ratings and voting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
